@@ -1,4 +1,6 @@
-import React from 'react';
+'use client';
+
+import React, { useState } from 'react';
 import Navbar from "@/components/Navbar";
 import Sidebar from "@/components/Sidebar";
 import Button from "@/components/Button";
@@ -6,6 +8,46 @@ import Input from "@/components/Input";
 import Select from "@/components/Select";
 
 export default function ReservasPage() {
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+    setSuccess(false);
+
+    const formData = new FormData(e.currentTarget);
+    const data = {
+      fecha: formData.get('Fecha'),
+      hora: formData.get('Hora'),
+      servicio: formData.get('Servicio'),
+      tecnico: formData.get('Técnico'),
+      observaciones: formData.get('Observaciones'),
+      status: 'Confirmada'
+    };
+
+    try {
+      const response = await fetch('/api/reservas', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      });
+
+      if (!response.ok) throw new Error('Error al crear la reserva');
+      
+      setSuccess(true);
+      (e.target as HTMLFormElement).reset();
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="flex min-h-screen bg-background text-on-background">
       <Sidebar currentPath="/reservas" />
@@ -16,7 +58,7 @@ export default function ReservasPage() {
         <main className="flex-grow p-6 lg:p-10">
           <header className="mb-10">
             <p className="text-secondary font-bold tracking-widest uppercase text-xs mb-2 opacity-60">Agenda y Citas</p>
-            <h2 className="text-3xl font-extrabold text-primary font-headline tracking-tight text-primary">Reservas y Contacto</h2>
+            <h2 className="text-3xl font-extrabold text-primary font-headline tracking-tight">Reservas y Contacto</h2>
           </header>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -24,43 +66,48 @@ export default function ReservasPage() {
               <div className="bg-surface rounded-3xl border border-surface-container-highest p-8 shadow-editorial">
                 <header className="flex justify-between items-center mb-8">
                   <h3 className="font-headline font-bold text-xl text-primary">Información de Reserva</h3>
-                  <div className="flex bg-surface-container rounded-lg p-1">
-                    <button className="px-4 py-1.5 text-xs font-bold rounded-md bg-white shadow-sm text-on-surface border border-surface-container-highest">Individual</button>
-                    <button className="px-4 py-1.5 text-xs font-bold rounded-md text-outline hover:text-on-surface transition-colors">Grupal</button>
-                  </div>
+                  {success && <p className="text-green-600 font-bold text-sm">¡Reserva confirmada con éxito!</p>}
+                  {error && <p className="text-error font-bold text-sm">{error}</p>}
                 </header>
                 
-                <form className="space-y-8">
+                <form className="space-y-8" onSubmit={handleSubmit}>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    <Input label="Fecha" type="date" icon="calendar_today" required />
+                    <Input label="Fecha" name="Fecha" type="date" icon="calendar_today" required />
                     <Select 
                       label="Hora" 
+                      name="Hora"
                       icon="schedule" 
                       placeholder="Seleccionar horario"
                       options={['09:00 AM', '10:00 AM', '11:00 AM', '12:00 PM', '04:00 PM', '05:00 PM']} 
+                      required
                     />
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <Select 
                       label="Servicio" 
+                      name="Servicio"
                       icon="brush" 
                       placeholder="Tipo de servicio"
                       options={['Manicura Rusa', 'Uñas Acrílicas', 'Pedicura Spa', 'Esmaltado Semipermanente']} 
+                      required
                     />
                     <Select 
                       label="Técnico" 
+                      name="Técnico"
                       icon="person" 
                       placeholder="Cualquier disponible"
                       options={['Patricia (Propia)', 'Marta', 'Elena']} 
                     />
                   </div>
 
-                  <Input label="Observaciones" icon="notes" placeholder="¿Alguna petición especial?" />
+                  <Input label="Observaciones" name="Observaciones" icon="notes" placeholder="¿Alguna petición especial?" />
 
                   <div className="pt-4 border-t border-surface-container flex justify-end gap-3">
-                    <Button variant="outline" type="reset">Limpiar</Button>
-                    <Button variant="luxury" icon="check_circle">Confirmar Reserva</Button>
+                    <Button variant="outline" type="reset" disabled={loading}>Limpiar</Button>
+                    <Button variant="luxury" icon={loading ? "sync" : "check_circle"} type="submit" disabled={loading}>
+                      {loading ? 'Confirmando...' : 'Confirmar Reserva'}
+                    </Button>
                   </div>
                 </form>
               </div>
