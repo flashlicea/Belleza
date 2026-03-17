@@ -9,7 +9,7 @@ const Navbar: React.FC = () => {
           menu
         </button>
         <div className="lg:hidden">
-          <Logo className="scale-75 origin-left" />
+          <Logo className="scale-75 origin-left" size="sm" />
         </div>
         <h1 className="font-headline font-bold text-xl text-primary tracking-tight hidden lg:block">
           Paty Nails

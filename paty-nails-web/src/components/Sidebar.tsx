@@ -22,7 +22,7 @@ const Sidebar: React.FC<SidebarProps> = ({ currentPath = '/dashboard' }) => {
   return (
     <aside className="hidden lg:flex flex-col w-72 h-screen sticky top-0 bg-surface border-r border-surface-container-highest p-6 transition-all duration-300">
       <div className="mb-10 px-4">
-        <Logo className="!items-start" />
+        <Logo className="!items-start" size="md" />
       </div>
 
       <div className="flex-grow space-y-2">

@@ -3,6 +3,7 @@ import Sidebar from "@/components/Sidebar";
 import StatsCard from "@/components/StatsCard";
 import AppointmentTable from "@/components/AppointmentTable";
 import Button from "@/components/Button";
+import Logo from "@/components/Logo";
 
 export default function Home() {
   const stats = [
@@ -34,9 +35,12 @@ export default function Home() {
         
         <main className="flex-grow p-6 lg:p-10">
           <header className="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div>
-              <p className="text-secondary font-bold tracking-widest uppercase text-xs mb-2 opacity-60">Resumen General</p>
-              <h2 className="text-3xl font-extrabold text-primary font-headline tracking-tight">Panel de Control</h2>
+            <div className="flex flex-col gap-4">
+              <Logo size="xl" className="!justify-start" />
+              <div>
+                <p className="text-secondary font-bold tracking-widest uppercase text-xs mb-2 opacity-60">Resumen General</p>
+                <h2 className="text-3xl font-extrabold text-primary font-headline tracking-tight">Panel de Control</h2>
+              </div>
             </div>
             
             <div className="flex gap-3">
